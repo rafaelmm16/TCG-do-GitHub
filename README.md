@@ -1,13 +1,31 @@
 # GitHub TCG — Gerador de Cartas Colecionáveis Holográficas
 
-Aplicação web feita com **Next.js (App Router — Static Export)**, **TypeScript** e **Tailwind CSS v4** que transforma qualquer perfil público do GitHub em uma carta holográfica 3D estilo RPG/TCG, pronta para rodar no **GitHub Pages**.
+Transforme qualquer perfil público do GitHub em uma **carta colecionável holográfica 3D estilo RPG/TCG** gerada dinamicamente com base nas linguagens, repositórios, estrelas, seguidores e commits recentes da conta.
+
+![Preview do GitHub TCG](./docs/preview.png)
+
+> **Demo online (GitHub Pages):** `https://rafaelmm16.github.io/TCG-do-GitHub/`
+
+---
 
 ## Funcionalidades
 
-- **Motor RPG/TCG dinâmico**: calcula automaticamente classe (ex.: *Titã do Kernel*, *Arquimago do Frontend*, *Mago do Backend*, *Necromante de Legado*, *Forjador de Sistemas*, *Oráculo dos Dados*, *Paladino Full-Stack*), elemento, raridade (`Comum`, `Rara`, `Épica`, `Lendária`, `Mítica`), nível, custo de mana, `HP`, `ATK`, `DEF` e habilidades especiais a partir dos dados reais da API pública do GitHub.
-- **Carta Holográfica 3D Interativa**: inclinação 3D acompanhando o mouse (`perspective` + `rotateX/Y`), camadas CSS de foil arco-íris (`mix-blend-mode: color-dodge`), micro-linhas prismáticas, brilho especular dinâmico e verso clicável com o grimório de métricas reais.
-- **Exportação PNG em Alta Resolução (Client-side)**: gera e baixa o PNG da carta (`1200×1720` / 2x) diretamente no navegador via Canvas 2D — funciona 100% estático no GitHub Pages.
-- **Links Compartilháveis & Deck Local**: compartilhe qualquer carta via `?user=<username>` e mantenha seu histórico recente salvo no `localStorage`.
+- **Motor RPG/TCG Dinâmico**: calcula automaticamente a **classe RPG** (*Titã do Kernel*, *Arquimago do Frontend*, *Mago do Backend*, *Necromante de Legado*, *Forjador de Sistemas*, *Oráculo dos Dados*, *Alquimista Mobile*, *Guardião da Nuvem*, *Paladino Full-Stack*, *Bardo Poliglota* ou *Aprendiz do Código*), **elemento**, **raridade** (`Comum`, `Rara`, `Épica`, `Lendária` e `Mítica`), nível, custo de mana, `HP`, `ATK`, `DEF`, 2 habilidades exclusivas e frase de lore.
+- **Shaders Holográficos 3D & Acabamentos Foil**:
+  - Inclinação 3D em perspectiva acompanhando o ponteiro + paralaxe interna no retrato e nos anéis rúnicos.
+  - Stack de 4 camadas CSS (`color-dodge`, *etched foil* em contramovimento, brilho metálico rotativo nas bordas, feixe especular duplo e partículas cintilantes).
+  - Seletor de acabamento: **`AUTO`**, **`PRISMA`**, **`COSMOS`**, **`OURO`** (*Secret Rare*) e **`OFF`**.
+  - Verso clicável (*Grimório do Perfil*) com o detalhamento real das métricas do GitHub e índice de poder (`0–100`).
+- **Exportação PNG em Alta Resolução (2x)**: gera e baixa a carta em `1200×1720` diretamente no navegador via Canvas 2D, funcionando 100% em hospedagem estática.
+- **Compartilhamento & Deck Local**: compartilhe qualquer perfil pela URL (`?user=<username>`) e mantenha seu histórico de cartas invocadas salvo no `localStorage`.
+
+## Stack
+
+- **Next.js 16** (App Router + Static Export)
+- **React 19** & **TypeScript**
+- **Tailwind CSS v4**
+- **Lucide React**
+- **GitHub REST API** (consumida diretamente no cliente com cache em memória e fallback para perfis de demonstração)
 
 ## Como rodar localmente
 
@@ -16,13 +34,12 @@ npm install
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+Abra [http://localhost:3000](http://localhost:3000) no navegador.
 
-## Deploy no GitHub Pages
+## Build estático e Deploy no GitHub Pages
 
-O workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publica automaticamente a pasta estática `out/` no GitHub Pages a cada push na branch `main`.
+O repositório já inclui o workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) que gera a pasta `out/` e publica automaticamente no GitHub Pages a cada push na branch `main`.
 
-1. No repositório do GitHub, acesse **Settings → Pages**.
+1. No GitHub, acesse **Settings → Pages**.
 2. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-3. Faça `git push` para a branch `main` (ou dispare manualmente na aba **Actions**).
-4. O site ficará disponível em `https://rafaelmm16.github.io/TCG-do-GitHub/`.
+3. Faça `git push` para a branch `main` (ou execute o workflow manualmente na aba **Actions**).
