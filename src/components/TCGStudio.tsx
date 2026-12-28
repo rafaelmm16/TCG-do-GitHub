@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   Check,
+  Code2,
+  Cpu,
   Download,
   ExternalLink,
   Layers,
@@ -10,9 +13,10 @@ import {
   RotateCw,
   Search,
   Share2,
+  Shield,
   Sparkles,
+  Swords,
   Trash2,
-  Wand2,
 } from "lucide-react";
 import { HoloCard } from "./HoloCard";
 import { exportCardToPng } from "@/lib/export-png";
@@ -21,14 +25,106 @@ import { RARITY_CONFIG } from "@/lib/tcg-engine";
 import type { TCGCard } from "@/lib/types";
 
 const FEATURED_DEVS = [
-  { username: "torvalds", label: "torvalds" },
-  { username: "gaearon", label: "gaearon" },
-  { username: "sindresorhus", label: "sindresorhus" },
-  { username: "yyx990803", label: "yyx990803" },
-  { username: "rauchg", label: "rauchg" },
+  {
+    username: "torvalds",
+    label: "Linus Torvalds",
+    avatar: "https://avatars.githubusercontent.com/u/1024025?v=4",
+  },
+  {
+    username: "gaearon",
+    label: "Dan Abramov",
+    avatar: "https://avatars.githubusercontent.com/u/810438?v=4",
+  },
+  {
+    username: "sindresorhus",
+    label: "Sindre Sorhus",
+    avatar: "https://avatars.githubusercontent.com/u/170270?v=4",
+  },
+  {
+    username: "yyx990803",
+    label: "Evan You",
+    avatar: "https://avatars.githubusercontent.com/u/499550?v=4",
+  },
+  {
+    username: "rauchg",
+    label: "Guillermo Rauch",
+    avatar: "https://avatars.githubusercontent.com/u/13041?v=4",
+  },
+];
+
+const FEATURE_ROWS = [
+  {
+    id: "instant",
+    title: "INVOCAÇÃO INSTANTÂNEA",
+    description:
+      "DIGITE QUALQUER PERFIL PÚBLICO E RECEBA SUA CARTA EM SEGUNDOS DIRETO DA API DO GITHUB.",
+  },
+  {
+    id: "holo",
+    title: "FOIL HOLOGRÁFICO 3D",
+    description:
+      "INCLINAÇÃO EM PERSPECTIVA REAL COM CAMADAS PRISMÁTICAS, BRILHO ESPECULAR E VERSO INTERATIVO.",
+  },
+  {
+    id: "rpg",
+    title: "MOTOR DE CLASSES RPG",
+    description:
+      "ALGORITMO DETERMINÍSTICO QUE TRADUZ LINGUAGENS, ESTRELAS E COMMITS EM RARIDADE, ATK E DEF.",
+  },
+  {
+    id: "png",
+    title: "EXPORTAÇÃO PNG 2X",
+    description:
+      "GERE E BAIXE SUA CARTA EM ALTA RESOLUÇÃO PRONTA PARA DISCORD, LINKEDIN E REDES SOCIAIS.",
+  },
+];
+
+const BENTO_CLASSES = [
+  {
+    title: "ARQUIMAGO DO\nFRONTEND",
+    description:
+      "DOMINADORES DE TYPESCRIPT, REACT, CSS E SHADERS COM ALTA VELOCIDADE DE RENDERIZAÇÃO.",
+    dark: false,
+  },
+  {
+    title: "MAGO DO\nBACKEND",
+    description:
+      "CONJURADORES DE APIS, GO, PYTHON E MICROSSERVIÇOS COM ALTA ESCALA E LATÊNCIA MÍNIMA.",
+    dark: false,
+  },
+  {
+    title: "NECROMANTE DE\nLEGADO",
+    description:
+      "VETERANOS COM ANOS DE HISTÓRIA QUE MANTÊM SISTEMAS ANCESTRAIS VIVOS EM PRODUÇÃO.",
+    dark: true,
+  },
+  {
+    title: "FORJADOR DE\nSISTEMAS",
+    description:
+      "ESPECIALISTAS EM C, C++ E RUST QUE OPERAM EM BAIXO NÍVEL COM CONTROLE ABSOLUTO.",
+    dark: false,
+  },
+  {
+    title: "ORÁCULO DOS\nDADOS",
+    description:
+      "VIDENTES DE PYTHON, NOTEBOOKS E MODELOS PREDITIVOS QUE ANTECIPAM CADA JOGADA.",
+    dark: false,
+  },
+  {
+    title: "PALADINO\nFULL-STACK",
+    description:
+      "EQUILÍBRIO PERFEITO ENTRE PIXEL E SERVIDOR, VERSÁTEIS EM QUALQUER CAMPO DE BATALHA.",
+    dark: false,
+  },
 ];
 
 const DECK_STORAGE_KEY = "github-tcg-deck-v1";
+
+function formatCompactNumber(value: number): string {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
+  return String(value);
+}
 
 interface TCGStudioProps {
   initialCard: TCGCard;
@@ -44,6 +140,9 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [deck, setDeck] = useState<TCGCard[]>([]);
+  const [activeFeature, setActiveFeature] = useState("holo");
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const addToDeck = useCallback((newCard: TCGCard) => {
     setDeck((prev) => {
@@ -93,7 +192,6 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
     [addToDeck]
   );
 
-  // Load saved deck from localStorage and check ?user= query param
   useEffect(() => {
     try {
       const saved = localStorage.getItem(DECK_STORAGE_KEY);
@@ -164,248 +262,475 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
     }
   };
 
+  const scrollToForge = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => searchInputRef.current?.focus(), 450);
+  };
+
   const rarityInfo = RARITY_CONFIG[card.rarity];
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Navbar */}
-      <header className="w-full border-b border-white/10 bg-black/30 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-violet-500 via-fuchsia-500 to-amber-400 p-[1.5px] shadow-lg shadow-violet-500/20">
-              <div className="w-full h-full rounded-[10px] bg-[#0b0e19] flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-amber-300" />
-              </div>
-            </div>
-            <div>
-              <h1 className="font-display text-base sm:text-lg font-bold tracking-wider text-white leading-none">
-                GITHUB TCG
-              </h1>
-              <p className="text-[11px] text-slate-400">
-                Forja de Cartas Colecionáveis
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#F2F3F5] text-[#111214] flex flex-col">
+      {/* ================= TOP NAVBAR (NEXACARD PILL CLUSTER) ================= */}
+      <header className="w-full pt-5 pb-3 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div className="flex items-center justify-between gap-4">
+          {/* Brand Dark Circle */}
+          <a
+            href="#forja"
+            aria-label="GitHub TCG Home"
+            className="w-9 h-9 rounded-full nexa-dark-surface flex items-center justify-center shrink-0 hover:scale-105 transition"
+          >
+            <span className="w-3 h-3 bg-white rotate-45 block rounded-xs" />
+          </a>
 
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              API GitHub + Foil 3D + Export PNG
-            </span>
-          </div>
+          {/* Center Pill Cluster */}
+          <nav
+            aria-label="Navegação principal"
+            className="hidden md:flex items-center gap-1.5"
+          >
+            {[
+              { href: "#forja", label: "FORJA", icon: Sparkles },
+              { href: "#recursos", label: "RECURSOS", icon: Cpu },
+              { href: "#classes", label: "CLASSES", icon: Swords },
+              { href: "#deck", label: "DECK", icon: Layers },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="nexa-dark-surface pl-1.5 pr-4 py-1.5 rounded-full inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.08em] text-white uppercase hover:brightness-115 transition"
+                >
+                  <span className="w-5 h-5 rounded-full bg-white text-[#18191B] flex items-center justify-center">
+                    <Icon className="w-3 h-3" />
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Right Action Circle */}
+          <a
+            href={card.profileUrl}
+            target="_blank"
+            rel="noreferrer"
+            title={`Abrir @${card.username} no GitHub`}
+            className="w-9 h-9 rounded-full nexa-dark-surface text-white flex items-center justify-center shrink-0 hover:scale-105 transition"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </a>
         </div>
       </header>
 
-      {/* Main Stage */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Search, Info & Controls */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-200 text-xs font-medium">
-                <Wand2 className="w-3.5 h-3.5" />
-                <span>Passe o mouse na carta para ativar o efeito holográfico 3D</span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.12]">
-                Transforme perfis do GitHub em{" "}
-                <span className="bg-linear-to-r from-amber-300 via-fuchsia-400 to-sky-400 bg-clip-text text-transparent">
-                  Cartas RPG
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-14 space-y-6">
+        {/* ================= HERO SECTION (3-COLUMN EDITORIAL + CAPSULE PORTAL) ================= */}
+        <section id="forja" className="pt-4 pb-6 lg:pt-8 lg:pb-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+            {/* LEFT COLUMN: Editorial All-Caps Display + Search */}
+            <div className="lg:col-span-4 flex flex-col justify-between space-y-7">
+              <div className="space-y-5">
+                <span className="inline-flex items-center px-3.5 py-1 rounded-full border border-[#1C1C1E] text-[10px] font-medium uppercase tracking-[0.14em] text-[#111214]">
+                  GITHUB TCG · EDIÇÃO GÊNESE
                 </span>
-              </h2>
-              <p className="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-xl">
-                Digite qualquer usuário do GitHub para gerar dinamicamente sua
-                classe, raridade, pontos de ataque e defesa, habilidades
-                elementais e imagem PNG pronta para compartilhar.
-              </p>
+
+                <h1 className="text-[44px] sm:text-[54px] lg:text-[56px] font-light uppercase leading-[0.98] tracking-[-0.03em] text-[#111214]">
+                  <span className="block">FORJA DE</span>
+                  <span className="block">CARTAS</span>
+                  <span className="block pl-12 sm:pl-16">DO SEU</span>
+                  <span className="block font-normal">GITHUB</span>
+                </h1>
+              </div>
+
+              <div className="space-y-4">
+                <p className="text-[11px] uppercase leading-relaxed tracking-[0.04em] text-[#3A3D42] lg:text-right max-w-xs lg:ml-auto">
+                  DIGITE QUALQUER USUÁRIO DO GITHUB PARA GERAR UMA CARTA
+                  HOLOGRÁFICA 3D COM CLASSE RPG, RARIDADE, ATAQUE E DEFESA.
+                </p>
+
+                {/* Nexacard-styled Search Form */}
+                <form onSubmit={handleSubmit} className="space-y-2.5">
+                  <div className="flex items-center gap-2 p-1.5 rounded-full bg-white border border-black/10 shadow-xs focus-within:border-[#18191B] transition">
+                    <div className="relative flex-1 flex items-center pl-3">
+                      <Search className="w-3.5 h-3.5 text-[#52565E] shrink-0" />
+                      <input
+                        ref={searchInputRef}
+                        type="text"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="USUÁRIO DO GITHUB..."
+                        aria-label="Usuário do GitHub"
+                        className="w-full bg-transparent pl-2.5 pr-2 py-2 text-xs font-mono uppercase tracking-wider text-[#111214] placeholder:text-[#8A8F99] focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="nexa-dark-surface pl-1.5 pr-3.5 py-1.5 rounded-full inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.08em] text-white hover:brightness-115 active:scale-[0.98] transition disabled:opacity-60 cursor-pointer shrink-0"
+                    >
+                      <span className="w-6 h-6 rounded-full bg-white text-[#18191B] flex items-center justify-center">
+                        {loading ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-3.5 h-3.5" />
+                        )}
+                      </span>
+                      <span>{loading ? "FORJANDO" : "INVOCAR"}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#B4F02E]" />
+                    </button>
+                  </div>
+
+                  {error && (
+                    <div className="px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] uppercase tracking-wide">
+                      {error}
+                    </div>
+                  )}
+
+                  {card.isFallbackData && (
+                    <div className="px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] uppercase tracking-wide">
+                      LIMITE TEMPORÁRIO DA API DO GITHUB — EXIBINDO SNAPSHOT DE @{card.username}.
+                    </div>
+                  )}
+                </form>
+              </div>
             </div>
 
-            {/* Search Form */}
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Ex: torvalds, gaearon ou seu usuário..."
-                    aria-label="Usuário do GitHub"
-                    className="w-full h-12 pl-10 pr-4 rounded-xl bg-white/6 border border-white/15 text-white placeholder:text-slate-400 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/70 focus:border-violet-400/60 transition"
+            {/* CENTER COLUMN: Tall Vertical Capsule Portal holding the 3D HoloCard */}
+            <div className="lg:col-span-4 flex flex-col items-center justify-center">
+              <div className="relative w-full max-w-97.5 rounded-full nexa-ribbed-lime p-5 sm:p-6 flex flex-col items-center justify-center shadow-2xl shadow-black/15 border border-black/10">
+                <div className="pointer-events-none absolute inset-3 rounded-full nexa-portal-dots opacity-45" />
+                <div
+                  className="pointer-events-none absolute w-56 h-56 rounded-full blur-3xl opacity-35 transition-colors duration-500"
+                  style={{ backgroundColor: rarityInfo.accent }}
+                />
+
+                <div className="relative z-10 py-3">
+                  <HoloCard
+                    card={card}
+                    holoEnabled={holoEnabled}
+                    flipped={flipped}
+                    onToggleFlip={() => setFlipped((f) => !f)}
                   />
                 </div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="h-12 px-6 rounded-xl font-semibold text-sm text-slate-950 bg-linear-to-r from-amber-300 via-amber-400 to-orange-400 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-lg shadow-amber-500/20"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Forjando...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      <span>Invocar Carta</span>
-                    </>
-                  )}
-                </button>
               </div>
 
-              {/* Quick picks */}
-              <div className="flex items-center flex-wrap gap-2 pt-1">
-                <span className="text-xs text-slate-400">Exemplos lendários:</span>
-                {FEATURED_DEVS.map((dev) => (
-                  <button
-                    key={dev.username}
-                    type="button"
-                    onClick={() => void fetchCard(dev.username)}
-                    disabled={loading}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition cursor-pointer ${
-                      card.username.toLowerCase() === dev.username.toLowerCase()
-                        ? "bg-violet-500/25 border-violet-400/50 text-violet-100"
-                        : "bg-white/4 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    @{dev.label}
-                  </button>
-                ))}
-              </div>
-            </form>
-
-            {error && (
-              <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-sm">
-                {error}
-              </div>
-            )}
-
-            {card.isFallbackData && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 text-amber-200/90 text-xs">
-                Aviso: Limite temporário da API pública do GitHub atingido — exibindo
-                dados de snapshot em cache para @{card.username}.
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="pt-2 space-y-3">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {/* Minimal card micro-controls below capsule */}
+              <div className="mt-4 flex items-center gap-1.5 flex-wrap justify-center">
                 <button
                   type="button"
                   onClick={() => setFlipped((f) => !f)}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/6 hover:bg-white/11 border border-white/10 text-xs font-medium text-slate-100 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-white border border-black/10 hover:border-black/30 text-[10px] font-medium uppercase tracking-widest text-[#111214] inline-flex items-center gap-1.5 transition cursor-pointer"
                 >
-                  <RotateCw className="w-3.5 h-3.5 text-sky-300" />
-                  <span>{flipped ? "Ver Frente" : "Virar Carta"}</span>
+                  <RotateCw className="w-3 h-3" />
+                  <span>{flipped ? "VER FRENTE" : "VIRAR CARTA"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setHoloEnabled((h) => !h)}
-                  className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full border text-[10px] font-medium uppercase tracking-widest inline-flex items-center gap-1.5 transition cursor-pointer ${
                     holoEnabled
-                      ? "bg-violet-500/20 border-violet-400/40 text-violet-100"
-                      : "bg-white/4 border-white/10 text-slate-400"
+                      ? "nexa-dark-surface border-transparent text-white"
+                      : "bg-white border-black/10 text-[#52565E]"
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Foil: {holoEnabled ? "ON" : "OFF"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => void handleDownloadPng()}
-                  disabled={downloading}
-                  className="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-medium text-emerald-100 flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-60"
-                >
-                  {downloading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Download className="w-3.5 h-3.5" />
-                  )}
-                  <span>Baixar PNG</span>
+                  <Sparkles className="w-3 h-3 text-[#B4F02E]" />
+                  <span>FOIL: {holoEnabled ? "ON" : "OFF"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => void handleCopyShareLink()}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/6 hover:bg-white/11 border border-white/10 text-xs font-medium text-slate-100 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-white border border-black/10 hover:border-black/30 text-[10px] font-medium uppercase tracking-widest text-[#111214] inline-flex items-center gap-1.5 transition cursor-pointer"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-300">Copiado!</span>
+                      <Check className="w-3 h-3 text-emerald-600" />
+                      <span>LINK COPIADO</span>
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Compartilhar</span>
+                      <Share2 className="w-3 h-3" />
+                      <span>COMPARTILHAR</span>
                     </>
                   )}
                 </button>
               </div>
+            </div>
 
-              {/* Current card quick summary strip */}
-              <div className="rounded-xl bg-white/3 border border-white/10 p-3.5 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-xs text-slate-400">Classe atribuída</p>
-                  <p
-                    className="font-display text-sm font-bold truncate"
-                    style={{ color: rarityInfo.accent }}
-                  >
-                    {card.rpgClass} · {card.rarityLabel}
+            {/* RIGHT COLUMN: Metrics Strip + Legend Avatars + Primary CTA */}
+            <div className="lg:col-span-4 flex flex-col justify-between space-y-7">
+              {/* 3-Column Metrics Strip with Acid-Lime "+" Superscript */}
+              <div className="grid grid-cols-3 gap-3 border-b border-black/10 pb-5">
+                <div>
+                  <p className="text-2xl sm:text-3xl font-light tracking-tight text-[#111214] leading-none">
+                    {card.atk}
+                    <sup className="text-base font-bold text-[#84CC16] ml-0.5">+</sup>
+                  </p>
+                  <p className="mt-1.5 text-[9.5px] uppercase tracking-[0.08em] text-[#52565E] leading-tight">
+                    PONTOS DE
+                    <br />
+                    ATAQUE
                   </p>
                 </div>
-                <a
-                  href={card.profileUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 transition shrink-0"
+
+                <div>
+                  <p className="text-2xl sm:text-3xl font-light tracking-tight text-[#111214] leading-none">
+                    {card.def}
+                    <sup className="text-base font-bold text-[#84CC16] ml-0.5">+</sup>
+                  </p>
+                  <p className="mt-1.5 text-[9.5px] uppercase tracking-[0.08em] text-[#52565E] leading-tight">
+                    PONTOS DE
+                    <br />
+                    DEFESA
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-2xl sm:text-3xl font-light tracking-tight text-[#111214] leading-none">
+                    {formatCompactNumber(card.metrics.totalStars)}
+                    <sup className="text-base font-bold text-[#84CC16] ml-0.5">+</sup>
+                  </p>
+                  <p className="mt-1.5 text-[9.5px] uppercase tracking-[0.08em] text-[#52565E] leading-tight">
+                    ESTRELAS
+                    <br />
+                    NO GITHUB
+                  </p>
+                </div>
+              </div>
+
+              {/* Active Card Class Copy */}
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52565E]">
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: rarityInfo.accent }}
+                  />
+                  <span>
+                    {card.rpgClass} · {card.rarityLabel}
+                  </span>
+                </div>
+                <p className="text-[11px] uppercase leading-relaxed tracking-[0.04em] text-[#3A3D42]">
+                  {card.classSubtitle}. CLIQUE EM UM DOS PERFIS LENDÁRIOS ABAIXO
+                  PARA TESTAR INSTANTANEAMENTE OU BAIXE A CARTA EM PNG.
+                </p>
+              </div>
+
+              {/* Overlapping Avatar Stack (Interactive Quick Picks!) */}
+              <div className="space-y-2.5">
+                <div className="flex items-center">
+                  <div className="flex -space-x-2.5">
+                    {FEATURED_DEVS.map((dev) => {
+                      const active =
+                        card.username.toLowerCase() === dev.username.toLowerCase();
+                      return (
+                        <button
+                          key={dev.username}
+                          type="button"
+                          onClick={() => void fetchCard(dev.username)}
+                          disabled={loading}
+                          title={`Invocar @${dev.username} (${dev.label})`}
+                          className={`relative w-11 h-11 rounded-full overflow-hidden border-2 transition hover:-translate-y-1 hover:z-20 cursor-pointer ${
+                            active
+                              ? "border-[#B4F02E] z-10 scale-105"
+                              : "border-[#F2F3F5]"
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={dev.avatar}
+                            alt={dev.label}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      );
+                    })}
+                    <div className="w-11 h-11 rounded-full nexa-dark-surface border-2 border-[#F2F3F5] text-white text-[10px] font-semibold flex items-center justify-center">
+                      5+
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.08em] text-[#52565E]">
+                  EXEMPLOS: {FEATURED_DEVS.map((d) => `@${d.username}`).join(" · ")}
+                </p>
+              </div>
+
+              {/* Signature Nexacard Primary CTA Button */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadPng()}
+                  disabled={downloading}
+                  className="nexa-dark-surface pl-2 pr-5 py-2 rounded-full inline-flex items-center gap-3.5 text-xs font-medium uppercase tracking-[0.12em] text-white hover:brightness-115 active:scale-[0.98] transition disabled:opacity-60 cursor-pointer"
                 >
-                  <span>GitHub</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                  <span className="w-8 h-8 rounded-full bg-white text-[#18191B] flex items-center justify-center">
+                    {downloading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Download className="w-4 h-4" />
+                    )}
+                  </span>
+                  <span>{downloading ? "EXPORTANDO PNG" : "BAIXAR CARTA PNG"}</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#B4F02E]" />
+                </button>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Right Column: 3D Holographic Card Showcase */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center">
-            <div className="relative flex items-center justify-center py-4">
-              {/* Ambient glow behind card */}
-              <div
-                className="pointer-events-none absolute w-72 h-72 rounded-full blur-3xl opacity-45 transition-colors duration-500"
-                style={{ backgroundColor: rarityInfo.accent }}
-              />
-              <HoloCard
-                card={card}
-                holoEnabled={holoEnabled}
-                flipped={flipped}
-                onToggleFlip={() => setFlipped((f) => !f)}
-              />
-            </div>
-            <p className="mt-3 text-xs text-slate-400 text-center">
-              Mova o cursor sobre a carta para inclinar em 3D · Clique para ver as
-              estatísticas no verso
-            </p>
+        {/* ================= SECTION 2: 2-COL FEATURE BENTO (NEXACARD BEST FEATURE) ================= */}
+        <section id="recursos" className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          {/* Left Half: 4 Stacked Interactive Feature Rows */}
+          <div className="lg:col-span-6 flex flex-col gap-2.5">
+            {FEATURE_ROWS.map((row) => {
+              const isActive = activeFeature === row.id;
+              return (
+                <button
+                  key={row.id}
+                  type="button"
+                  onClick={() => setActiveFeature(row.id)}
+                  className={`w-full text-left rounded-[22px] p-5 sm:p-6 transition flex flex-col justify-between min-h-29.5 cursor-pointer ${
+                    isActive
+                      ? "nexa-dark-surface text-white"
+                      : "nexa-light-surface text-[#111214] hover:border-black/15 border border-black/5"
+                  }`}
+                >
+                  <div className="flex items-start justify-end">
+                    <h3 className="text-sm sm:text-base font-normal uppercase tracking-[0.04em] text-right">
+                      {row.title}
+                    </h3>
+                  </div>
+
+                  <div className="mt-4 flex items-end justify-between gap-4">
+                    <p
+                      className={`text-[10px] uppercase leading-relaxed tracking-wider max-w-sm ${
+                        isActive ? "text-slate-300" : "text-[#52565E]"
+                      }`}
+                    >
+                      {row.description}
+                    </p>
+                    <ArrowUpRight className="w-5 h-5 text-[#A3E635] shrink-0" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        {/* Collectible Deck Tray */}
-        {deck.length > 0 && (
-          <section className="mt-16 pt-8 border-t border-white/10">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-violet-400" />
-                <h3 className="font-display text-sm font-bold uppercase tracking-widest text-slate-200">
-                  Seu Deck Recente ({deck.length})
-                </h3>
-              </div>
-              <span className="text-xs text-slate-500">
-                Salvo localmente no navegador
+          {/* Right Half: Large Visual Showcase Tile */}
+          <div className="lg:col-span-6 rounded-3xl nexa-ribbed-lime p-7 sm:p-10 flex flex-col justify-between min-h-85 lg:min-h-full relative overflow-hidden">
+            {/* Decorative floating glass-lime card silhouette */}
+            <div className="relative z-10 flex items-center justify-between">
+              <span className="inline-flex items-center px-3 py-1 rounded-full border border-white/35 text-[10px] uppercase tracking-[0.14em] text-white/90">
+                SISTEMA HOLOGRÁFICO
+              </span>
+              <span className="font-mono text-[11px] uppercase text-[#B4F02E]">
+                {card.serialNumber}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="relative z-10 my-8 grid grid-cols-3 gap-2.5">
+              <div className="rounded-2xl bg-white/8 border border-white/15 p-3.5 backdrop-blur-sm">
+                <Code2 className="w-4 h-4 text-[#B4F02E] mb-2" />
+                <p className="text-[10px] uppercase text-white/60">REPOSITÓRIOS</p>
+                <p className="text-xl font-light text-white mt-0.5">
+                  {card.metrics.publicRepos}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white/8 border border-white/15 p-3.5 backdrop-blur-sm">
+                <Shield className="w-4 h-4 text-[#B4F02E] mb-2" />
+                <p className="text-[10px] uppercase text-white/60">SEGUIDORES</p>
+                <p className="text-xl font-light text-white mt-0.5">
+                  {formatCompactNumber(card.metrics.followers)}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white/8 border border-white/15 p-3.5 backdrop-blur-sm">
+                <Sparkles className="w-4 h-4 text-[#B4F02E] mb-2" />
+                <p className="text-[10px] uppercase text-white/60">PODER</p>
+                <p className="text-xl font-light text-white mt-0.5">
+                  {card.metrics.powerScore}/100
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 text-right space-y-3">
+              <h2 className="text-3xl sm:text-5xl font-light uppercase leading-[0.98] tracking-[-0.02em] text-white">
+                GITHUB TCG
+                <br />
+                MELHORES RECURSOS
+              </h2>
+              <div className="flex justify-end">
+                <span className="inline-flex items-center px-3.5 py-1 rounded-full border border-white/45 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+                  NOSSO MOTOR
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= SECTION 3: DARK SLATE BANNER (WHY GITHUB TCG?) ================= */}
+        <section
+          id="classes"
+          className="rounded-3xl nexa-slate-banner p-7 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6"
+        >
+          <div className="space-y-3.5">
+            <h2 className="text-3xl sm:text-5xl font-light uppercase tracking-[-0.02em] text-white leading-none">
+              CLASSES DO GRIMÓRIO
+            </h2>
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full border border-white/45 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+              COMO SUA CARTA É FORJADA?
+            </span>
+          </div>
+
+          <p className="text-[10.5px] uppercase tracking-[0.06em] text-white/80 max-w-xs md:text-right leading-relaxed">
+            CADA PERFIL RECEBE ARQUÉTIPO, ELEMENTO E HABILIDADES ÚNICAS
+            BASEADAS NAS LINGUAGENS E HISTÓRICO REAL DE COMMITS.
+          </p>
+        </section>
+
+        {/* ================= SECTION 4: 3x2 OPEN-CENTER BENTO GRID ================= */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {BENTO_CLASSES.map((item) => (
+            <div
+              key={item.title}
+              className={`rounded-[22px] p-6 sm:p-7 min-h-53.75 flex flex-col justify-between transition ${
+                item.dark
+                  ? "nexa-dark-surface text-white"
+                  : "nexa-light-surface text-[#111214] border border-black/5"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <h3 className="text-base sm:text-lg font-normal uppercase leading-snug tracking-[0.02em] whitespace-pre-line">
+                  {item.title}
+                </h3>
+                <ArrowUpRight className="w-5 h-5 text-[#A3E635] shrink-0" />
+              </div>
+
+              <p
+                className={`mt-10 text-[10px] uppercase leading-relaxed tracking-wider text-right max-w-60 ml-auto ${
+                  item.dark ? "text-slate-300" : "text-[#52565E]"
+                }`}
+              >
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </section>
+
+        {/* ================= SECTION 5: RECENT DECK BENTO ================= */}
+        {deck.length > 0 && (
+          <section id="deck" className="pt-4 space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full border border-[#1C1C1E] text-[10px] font-medium uppercase tracking-[0.14em] text-[#111214]">
+                  SEU DECK ({deck.length})
+                </span>
+                <span className="text-[10px] uppercase tracking-[0.08em] text-[#52565E] hidden sm:inline">
+                  SALVO LOCALMENTE NO NAVEGADOR
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {deck.map((item) => {
                 const itemRarity = RARITY_CONFIG[item.rarity];
                 const isSelected =
@@ -421,6 +746,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                       const url = new URL(window.location.href);
                       url.searchParams.set("user", item.username);
                       window.history.replaceState({}, "", url.toString());
+                      window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                     role="button"
                     tabIndex={0}
@@ -431,42 +757,55 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                         setFlipped(false);
                       }
                     }}
-                    className={`group relative rounded-xl p-3 border transition cursor-pointer flex items-center gap-3 ${
+                    className={`group rounded-[20px] p-4 transition cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
-                        ? "bg-white/9 border-white/30"
-                        : "bg-white/3 border-white/10 hover:bg-white/7"
+                        ? "nexa-dark-surface text-white"
+                        : "nexa-light-surface text-[#111214] border border-black/5 hover:border-black/20"
                     }`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.avatarUrl}
-                      alt={item.username}
-                      className="w-10 h-10 rounded-full object-cover shrink-0 border-2"
-                      style={{ borderColor: itemRarity.accent }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-white truncate">
-                        {item.displayName}
-                      </p>
-                      <p
-                        className="text-[10px] font-semibold truncate"
-                        style={{ color: itemRarity.accent }}
-                      >
-                        {item.rpgClass}
-                      </p>
-                      <p className="text-[10px] font-mono text-slate-400">
-                        ATK {item.atk} · DEF {item.def}
-                      </p>
+                    <div className="flex items-center gap-3 min-w-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.avatarUrl}
+                        alt={item.username}
+                        className="w-10 h-10 rounded-full object-cover shrink-0 border-2"
+                        style={{ borderColor: itemRarity.accent }}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium uppercase tracking-wide truncate">
+                          {item.displayName}
+                        </p>
+                        <p
+                          className="text-[10px] uppercase font-medium truncate"
+                          style={{ color: isSelected ? "#B4F02E" : "#52565E" }}
+                        >
+                          {item.rpgClass}
+                        </p>
+                        <p
+                          className={`text-[10px] font-mono ${
+                            isSelected ? "text-slate-300" : "text-[#6B7280]"
+                          }`}
+                        >
+                          ATK {item.atk} · DEF {item.def}
+                        </p>
+                      </div>
                     </div>
-                    {deck.length > 1 && (
+
+                    {deck.length > 1 ? (
                       <button
                         type="button"
                         onClick={(e) => removeFromDeck(item.username, e)}
                         title="Remover do deck"
-                        className="opacity-0 group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-white/10 transition cursor-pointer"
+                        className={`p-1.5 rounded-full transition cursor-pointer ${
+                          isSelected
+                            ? "text-slate-400 hover:text-rose-400 hover:bg-white/10"
+                            : "text-slate-400 hover:text-rose-600 hover:bg-black/5"
+                        }`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
+                    ) : (
+                      <ArrowUpRight className="w-4 h-4 text-[#A3E635] shrink-0" />
                     )}
                   </div>
                 );
@@ -474,7 +813,60 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
             </div>
           </section>
         )}
+
+        {/* ================= SECTION 6: BOTTOM CTA BANNER ================= */}
+        <section className="rounded-3xl nexa-ribbed-lime px-6 py-14 sm:py-16 text-center flex flex-col items-center justify-center gap-7">
+          <h2 className="text-3xl sm:text-5xl font-light uppercase tracking-[-0.02em] text-white max-w-2xl leading-[1.02]">
+            INVOQUE SUA CARTA GITHUB AGORA
+          </h2>
+
+          <button
+            type="button"
+            onClick={scrollToForge}
+            className="nexa-dark-surface pl-2 pr-5 py-2 rounded-full inline-flex items-center gap-3.5 text-xs font-medium uppercase tracking-[0.12em] text-white border border-white/15 hover:brightness-125 active:scale-[0.98] transition cursor-pointer"
+          >
+            <span className="w-8 h-8 rounded-full bg-white text-[#18191B] flex items-center justify-center">
+              <Sparkles className="w-4 h-4" />
+            </span>
+            <span>FORJAR NOVA CARTA</span>
+            <ArrowUpRight className="w-4 h-4 text-[#B4F02E]" />
+          </button>
+        </section>
       </main>
+
+      {/* ================= MINIMAL FOOTER MIRRORING NAVBAR ================= */}
+      <footer className="w-full py-6 px-4 sm:px-8 max-w-7xl mx-auto border-t border-black/5">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <a
+            href="#forja"
+            aria-label="Voltar ao topo"
+            className="w-8 h-8 rounded-full nexa-dark-surface flex items-center justify-center"
+          >
+            <span className="w-2.5 h-2.5 bg-white rotate-45 block rounded-[1px]" />
+          </a>
+
+          <div className="flex items-center flex-wrap justify-center gap-1.5">
+            {[
+              { href: "#forja", label: "FORJA" },
+              { href: "#recursos", label: "RECURSOS" },
+              { href: "#classes", label: "CLASSES" },
+              { href: "#deck", label: "DECK" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="nexa-dark-surface px-3.5 py-1.5 rounded-full text-[10px] font-medium uppercase tracking-widest text-white hover:brightness-115 transition"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#52565E]">
+            GITHUB TCG · 2026
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

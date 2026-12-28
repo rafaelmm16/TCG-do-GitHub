@@ -4,6 +4,7 @@ import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-space-grotesk",
 });
 
@@ -31,9 +32,9 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${spaceGrotesk.variable} ${cinzel.variable} ${jetbrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${cinzel.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="font-sans antialiased arcane-grid selection:bg-violet-500/40 selection:text-white">
+      <body className="font-sans antialiased bg-[#F2F3F5] text-[#111214] selection:bg-[#B4F02E] selection:text-[#111214]">
         {children}
       </body>
     </html>
