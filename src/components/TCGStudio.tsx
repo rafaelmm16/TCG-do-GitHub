@@ -18,7 +18,7 @@ import {
   Swords,
   Trash2,
 } from "lucide-react";
-import { HoloCard } from "./HoloCard";
+import { HoloCard, type FoilMode } from "./HoloCard";
 import { exportCardToPng } from "@/lib/export-png";
 import { fetchGitHubTCGCard, GitHubError } from "@/lib/github";
 import { RARITY_CONFIG } from "@/lib/tcg-engine";
@@ -118,6 +118,15 @@ const BENTO_CLASSES = [
   },
 ];
 
+const FOIL_ORDER: FoilMode[] = ["auto", "prism", "cosmos", "gold", "off"];
+const FOIL_LABELS: Record<FoilMode, string> = {
+  auto: "AUTO",
+  prism: "PRISMA",
+  cosmos: "COSMOS",
+  gold: "OURO",
+  off: "OFF",
+};
+
 const DECK_STORAGE_KEY = "github-tcg-deck-v1";
 
 function formatCompactNumber(value: number): string {
@@ -135,7 +144,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
   const [card, setCard] = useState<TCGCard>(initialCard);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [holoEnabled, setHoloEnabled] = useState(true);
+  const [foilMode, setFoilMode] = useState<FoilMode>("auto");
   const [flipped, setFlipped] = useState(false);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -407,7 +416,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                 <div className="relative z-10 py-3">
                   <HoloCard
                     card={card}
-                    holoEnabled={holoEnabled}
+                    foilMode={foilMode}
                     flipped={flipped}
                     onToggleFlip={() => setFlipped((f) => !f)}
                   />
@@ -427,15 +436,21 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
 
                 <button
                   type="button"
-                  onClick={() => setHoloEnabled((h) => !h)}
+                  onClick={() =>
+                    setFoilMode(
+                      (curr) =>
+                        FOIL_ORDER[(FOIL_ORDER.indexOf(curr) + 1) % FOIL_ORDER.length]
+                    )
+                  }
+                  title="Clique para alternar o acabamento holográfico (Auto, Prisma, Cosmos, Ouro, Off)"
                   className={`px-3 py-1.5 rounded-full border text-[10px] font-medium uppercase tracking-widest inline-flex items-center gap-1.5 transition cursor-pointer ${
-                    holoEnabled
+                    foilMode !== "off"
                       ? "nexa-dark-surface border-transparent text-white"
                       : "bg-white border-black/10 text-[#52565E]"
                   }`}
                 >
                   <Sparkles className="w-3 h-3 text-[#B4F02E]" />
-                  <span>FOIL: {holoEnabled ? "ON" : "OFF"}</span>
+                  <span>FOIL: {FOIL_LABELS[foilMode]}</span>
                 </button>
 
                 <button
