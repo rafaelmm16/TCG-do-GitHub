@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Check,
   Download,
@@ -15,6 +15,8 @@ import {
   Wand2,
 } from "lucide-react";
 import { HoloCard } from "./HoloCard";
+import { exportCardToPng } from "@/lib/export-png";
+import { fetchGitHubTCGCard, GitHubError } from "@/lib/github";
 import { RARITY_CONFIG } from "@/lib/tcg-engine";
 import type { TCGCard } from "@/lib/types";
 
@@ -43,24 +45,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
   const [downloading, setDownloading] = useState(false);
   const [deck, setDeck] = useState<TCGCard[]>([]);
 
-  // Load saved deck from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(DECK_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as TCGCard[];
-        if (Array.isArray(parsed)) {
-          setDeck(parsed);
-        }
-      } else {
-        setDeck([initialCard]);
-      }
-    } catch {
-      setDeck([initialCard]);
-    }
-  }, [initialCard]);
-
-  const addToDeck = (newCard: TCGCard) => {
+  const addToDeck = useCallback((newCard: TCGCard) => {
     setDeck((prev) => {
       const filtered = prev.filter(
         (c) => c.username.toLowerCase() !== newCard.username.toLowerCase()
@@ -73,7 +58,66 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
       }
       return updated;
     });
-  };
+  }, []);
+
+  const fetchCard = useCallback(
+    async (targetUsername: string, updateUrl = true) => {
+      const cleaned = targetUsername.trim().replace(/^@+/, "");
+      if (!cleaned) return;
+
+      setLoading(true);
+      setError(null);
+      setFlipped(false);
+
+      try {
+        const nextCard = await fetchGitHubTCGCard(cleaned);
+        setCard(nextCard);
+        setQuery(nextCard.username);
+        addToDeck(nextCard);
+
+        if (updateUrl && typeof window !== "undefined") {
+          const url = new URL(window.location.href);
+          url.searchParams.set("user", nextCard.username);
+          window.history.replaceState({}, "", url.toString());
+        }
+      } catch (err) {
+        if (err instanceof GitHubError) {
+          setError(err.message);
+        } else {
+          setError("Erro de conexão ao consultar a API do GitHub.");
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [addToDeck]
+  );
+
+  // Load saved deck from localStorage and check ?user= query param
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(DECK_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as TCGCard[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setDeck(parsed);
+        } else {
+          setDeck([initialCard]);
+        }
+      } else {
+        setDeck([initialCard]);
+      }
+    } catch {
+      setDeck([initialCard]);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const sharedUser = params.get("user");
+    if (sharedUser && sharedUser.trim()) {
+      setQuery(sharedUser.trim());
+      void fetchCard(sharedUser.trim(), false);
+    }
+  }, [initialCard, fetchCard]);
 
   const removeFromDeck = (username: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -90,68 +134,33 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
     });
   };
 
-  const fetchCard = async (targetUsername: string) => {
-    const cleaned = targetUsername.trim().replace(/^@+/, "");
-    if (!cleaned) return;
-
-    setLoading(true);
-    setError(null);
-    setFlipped(false);
-
-    try {
-      const res = await fetch(`/api/card/${encodeURIComponent(cleaned)}`);
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "Não foi possível gerar a carta.");
-        return;
-      }
-      const nextCard = data as TCGCard;
-      setCard(nextCard);
-      setQuery(nextCard.username);
-      addToDeck(nextCard);
-    } catch {
-      setError("Erro de conexão ao consultar o servidor.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchCard(query);
+    void fetchCard(query);
   };
 
   const handleDownloadPng = async () => {
     setDownloading(true);
+    setError(null);
     try {
-      const res = await fetch(
-        `/api/card/${encodeURIComponent(card.username)}/image`
-      );
-      if (!res.ok) throw new Error("Falha ao gerar PNG");
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `github-tcg-${card.username}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      await exportCardToPng(card);
     } catch {
-      setError("Não foi possível baixar o PNG desta carta.");
+      setError("Não foi possível exportar o PNG desta carta.");
     } finally {
       setDownloading(false);
     }
   };
 
   const handleCopyShareLink = async () => {
-    const shareUrl = `${window.location.origin}/card/${encodeURIComponent(card.username)}`;
+    const url = new URL(window.location.href);
+    url.searchParams.set("user", card.username);
+    const shareUrl = url.toString();
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      window.open(shareUrl, "_blank");
+      window.history.replaceState({}, "", shareUrl);
     }
   };
 
@@ -163,7 +172,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
       <header className="w-full border-b border-white/10 bg-black/30 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 p-[1.5px] shadow-lg shadow-violet-500/20">
+            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-violet-500 via-fuchsia-500 to-amber-400 p-[1.5px] shadow-lg shadow-violet-500/20">
               <div className="w-full h-full rounded-[10px] bg-[#0b0e19] flex items-center justify-center">
                 <Sparkles className="w-4 h-4 text-amber-300" />
               </div>
@@ -199,7 +208,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
               </div>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.12]">
                 Transforme perfis do GitHub em{" "}
-                <span className="bg-gradient-to-r from-amber-300 via-fuchsia-400 to-sky-400 bg-clip-text text-transparent">
+                <span className="bg-linear-to-r from-amber-300 via-fuchsia-400 to-sky-400 bg-clip-text text-transparent">
                   Cartas RPG
                 </span>
               </h2>
@@ -221,13 +230,13 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Ex: torvalds, gaearon ou seu usuário..."
                     aria-label="Usuário do GitHub"
-                    className="w-full h-12 pl-10 pr-4 rounded-xl bg-white/[0.06] border border-white/15 text-white placeholder:text-slate-400 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/70 focus:border-violet-400/60 transition"
+                    className="w-full h-12 pl-10 pr-4 rounded-xl bg-white/6 border border-white/15 text-white placeholder:text-slate-400 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/70 focus:border-violet-400/60 transition"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="h-12 px-6 rounded-xl font-semibold text-sm text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-lg shadow-amber-500/20"
+                  className="h-12 px-6 rounded-xl font-semibold text-sm text-slate-950 bg-linear-to-r from-amber-300 via-amber-400 to-orange-400 hover:brightness-110 active:scale-[0.98] transition disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-lg shadow-amber-500/20"
                 >
                   {loading ? (
                     <>
@@ -250,12 +259,12 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                   <button
                     key={dev.username}
                     type="button"
-                    onClick={() => fetchCard(dev.username)}
+                    onClick={() => void fetchCard(dev.username)}
                     disabled={loading}
                     className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition cursor-pointer ${
                       card.username.toLowerCase() === dev.username.toLowerCase()
                         ? "bg-violet-500/25 border-violet-400/50 text-violet-100"
-                        : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10 hover:text-white"
+                        : "bg-white/4 border-white/10 text-slate-300 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     @{dev.label}
@@ -283,7 +292,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                 <button
                   type="button"
                   onClick={() => setFlipped((f) => !f)}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-xs font-medium text-slate-100 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  className="px-3.5 py-2.5 rounded-xl bg-white/6 hover:bg-white/11 border border-white/10 text-xs font-medium text-slate-100 flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
                   <RotateCw className="w-3.5 h-3.5 text-sky-300" />
                   <span>{flipped ? "Ver Frente" : "Virar Carta"}</span>
@@ -295,7 +304,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                   className={`px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer ${
                     holoEnabled
                       ? "bg-violet-500/20 border-violet-400/40 text-violet-100"
-                      : "bg-white/[0.04] border-white/10 text-slate-400"
+                      : "bg-white/4 border-white/10 text-slate-400"
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -304,7 +313,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
 
                 <button
                   type="button"
-                  onClick={handleDownloadPng}
+                  onClick={() => void handleDownloadPng()}
                   disabled={downloading}
                   className="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-medium text-emerald-100 flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-60"
                 >
@@ -318,8 +327,8 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
 
                 <button
                   type="button"
-                  onClick={handleCopyShareLink}
-                  className="px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-xs font-medium text-slate-100 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                  onClick={() => void handleCopyShareLink()}
+                  className="px-3.5 py-2.5 rounded-xl bg-white/6 hover:bg-white/11 border border-white/10 text-xs font-medium text-slate-100 flex items-center justify-center gap-1.5 transition cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -336,7 +345,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
               </div>
 
               {/* Current card quick summary strip */}
-              <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3.5 flex items-center justify-between gap-4">
+              <div className="rounded-xl bg-white/3 border border-white/10 p-3.5 flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-xs text-slate-400">Classe atribuída</p>
                   <p
@@ -409,6 +418,9 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                       setQuery(item.username);
                       setFlipped(false);
                       setError(null);
+                      const url = new URL(window.location.href);
+                      url.searchParams.set("user", item.username);
+                      window.history.replaceState({}, "", url.toString());
                     }}
                     role="button"
                     tabIndex={0}
@@ -421,8 +433,8 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                     }}
                     className={`group relative rounded-xl p-3 border transition cursor-pointer flex items-center gap-3 ${
                       isSelected
-                        ? "bg-white/[0.09] border-white/30"
-                        : "bg-white/[0.03] border-white/10 hover:bg-white/[0.07]"
+                        ? "bg-white/9 border-white/30"
+                        : "bg-white/3 border-white/10 hover:bg-white/7"
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}

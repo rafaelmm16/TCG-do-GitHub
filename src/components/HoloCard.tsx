@@ -223,7 +223,7 @@ export function HoloCard({
             {/* Artwork / Avatar Stage */}
             <div className="relative z-10 px-4 pt-3 pb-2">
               <div
-                className="relative h-[168px] rounded-xl overflow-hidden border border-white/15 bg-gradient-to-br from-slate-900 via-[#12162b] to-slate-950 flex items-center justify-center"
+                className="relative h-42 rounded-xl overflow-hidden border border-white/15 bg-linear-to-br from-slate-900 via-[#12162b] to-slate-950 flex items-center justify-center"
                 style={{
                   boxShadow: `inset 0 0 32px ${rarityStyle.accent}28`,
                 }}
@@ -262,7 +262,7 @@ export function HoloCard({
 
                 {/* Avatar Portrait */}
                 <div
-                  className="relative w-24 h-24 rounded-full p-[3px] shadow-2xl"
+                  className="relative w-24 h-24 rounded-full p-0.75 shadow-2xl"
                   style={{ background: rarityStyle.borderGradient }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -275,7 +275,7 @@ export function HoloCard({
                 </div>
 
                 {/* Class Banner Overlay */}
-                <div className="absolute bottom-0 inset-x-0 px-3 py-1.5 bg-gradient-to-t from-black/95 via-black/75 to-transparent text-center">
+                <div className="absolute bottom-0 inset-x-0 px-3 py-1.5 bg-linear-to-t from-black/95 via-black/75 to-transparent text-center">
                   <p
                     className="font-display text-xs font-bold uppercase tracking-widest"
                     style={{ color: rarityStyle.accent }}
@@ -290,7 +290,7 @@ export function HoloCard({
                 {card.languages.slice(0, 3).map((lang) => (
                   <span
                     key={lang.name}
-                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/[0.05] border border-white/10 text-slate-200"
+                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 border border-white/10 text-slate-200"
                   >
                     <span
                       className="w-2 h-2 rounded-full"
@@ -308,7 +308,7 @@ export function HoloCard({
               {card.skills.map((skill, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-2 backdrop-blur-[1px]"
+                  className="rounded-lg bg-white/4 border border-white/10 px-2.5 py-2 backdrop-blur-[1px]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -404,7 +404,7 @@ export function HoloCard({
             </div>
 
             <div className="relative z-10 grid grid-cols-2 gap-2.5 my-3">
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+              <div className="rounded-xl bg-white/4 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-amber-300 text-xs">
                   <Star className="w-3.5 h-3.5" />
                   <span>Estrelas</span>
@@ -414,7 +414,7 @@ export function HoloCard({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+              <div className="rounded-xl bg-white/4 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-sky-300 text-xs">
                   <Users className="w-3.5 h-3.5" />
                   <span>Seguidores</span>
@@ -424,7 +424,7 @@ export function HoloCard({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+              <div className="rounded-xl bg-white/4 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-violet-300 text-xs">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>Repositórios</span>
@@ -434,7 +434,7 @@ export function HoloCard({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+              <div className="rounded-xl bg-white/4 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-emerald-300 text-xs">
                   <GitFork className="w-3.5 h-3.5" />
                   <span>Forks</span>
@@ -444,7 +444,7 @@ export function HoloCard({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+              <div className="rounded-xl bg-white/4 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-rose-300 text-xs">
                   <GitCommitHorizontal className="w-3.5 h-3.5" />
                   <span>Commits Recentes</span>
@@ -454,7 +454,7 @@ export function HoloCard({
                 </p>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+              <div className="rounded-xl bg-white/4 border border-white/10 p-3">
                 <div className="flex items-center gap-1.5 text-cyan-300 text-xs">
                   <Calendar className="w-3.5 h-3.5" />
                   <span>Veterania</span>
@@ -467,7 +467,7 @@ export function HoloCard({
             </div>
 
             {/* Power Score Bar */}
-            <div className="relative z-10 rounded-xl bg-white/[0.04] border border-white/10 p-3">
+            <div className="relative z-10 rounded-xl bg-white/4 border border-white/10 p-3">
               <div className="flex items-center justify-between text-xs mb-1.5">
                 <span className="text-slate-300 font-medium">Índice de Poder</span>
                 <span

@@ -18,7 +18,7 @@ interface FallbackEntry {
   recentCommits: number;
 }
 
-// Curated snapshots used ONLY if GitHub API unauthenticated rate-limit (403/429) is hit
+// Curated snapshots used as instant initial card & fallback if GitHub rate-limit (403/429) is hit
 const SHOWCASE_FALLBACKS: Record<string, FallbackEntry> = {
   torvalds: {
     profile: {
@@ -135,20 +135,17 @@ const SHOWCASE_FALLBACKS: Record<string, FallbackEntry> = {
   },
 };
 
-function getGitHubHeaders(): HeadersInit {
-  const headers: Record<string, string> = {
-    Accept: "application/vnd.github+json",
-    "User-Agent": "TCG-do-GitHub-App",
-  };
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  }
-  return headers;
+export function getDefaultCard(username = "torvalds"): TCGCard {
+  const entry = SHOWCASE_FALLBACKS[username.toLowerCase()] ?? SHOWCASE_FALLBACKS.torvalds;
+  return generateTCGCard(entry.profile, entry.repos, entry.recentCommits, false);
 }
 
 export function sanitizeUsername(raw: string): string {
   return raw.trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9-]/g, "");
 }
+
+const memoryCache = new Map<string, { card: TCGCard; timestamp: number }>();
+const CACHE_TTL_MS = 10 * 60 * 1000;
 
 export async function fetchGitHubTCGCard(rawUsername: string): Promise<TCGCard> {
   const username = sanitizeUsername(rawUsername);
@@ -156,12 +153,19 @@ export async function fetchGitHubTCGCard(rawUsername: string): Promise<TCGCard> 
     throw new GitHubError("Digite um nome de usuário do GitHub válido.", 400);
   }
 
-  const headers = getGitHubHeaders();
+  const cacheKey = username.toLowerCase();
+  const cached = memoryCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+    return cached.card;
+  }
+
+  const headers: HeadersInit = {
+    Accept: "application/vnd.github+json",
+  };
 
   try {
     const profileRes = await fetch(`${GITHUB_API}/users/${encodeURIComponent(username)}`, {
       headers,
-      next: { revalidate: 1800 },
     });
 
     if (profileRes.status === 404) {
@@ -169,7 +173,7 @@ export async function fetchGitHubTCGCard(rawUsername: string): Promise<TCGCard> 
     }
 
     if (profileRes.status === 403 || profileRes.status === 429) {
-      const fallback = SHOWCASE_FALLBACKS[username.toLowerCase()];
+      const fallback = SHOWCASE_FALLBACKS[cacheKey];
       if (fallback) {
         return generateTCGCard(
           fallback.profile,
@@ -179,7 +183,7 @@ export async function fetchGitHubTCGCard(rawUsername: string): Promise<TCGCard> 
         );
       }
       throw new GitHubError(
-        "Limite temporário da API do GitHub atingido. Tente novamente em alguns minutos ou configure GITHUB_TOKEN.",
+        "Limite temporário da API pública do GitHub atingido (60 req/hora por IP). Tente novamente em alguns minutos.",
         429
       );
     }
@@ -190,15 +194,14 @@ export async function fetchGitHubTCGCard(rawUsername: string): Promise<TCGCard> 
 
     const profile = (await profileRes.json()) as GitHubRawProfile;
 
-    // Fetch repos and recent public events in parallel
     const [reposRes, eventsRes] = await Promise.all([
       fetch(
         `${GITHUB_API}/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`,
-        { headers, next: { revalidate: 1800 } }
+        { headers }
       ),
       fetch(
         `${GITHUB_API}/users/${encodeURIComponent(username)}/events/public?per_page=60`,
-        { headers, next: { revalidate: 900 } }
+        { headers }
       ).catch(() => null),
     ]);
 
@@ -219,13 +222,14 @@ export async function fetchGitHubTCGCard(rawUsername: string): Promise<TCGCard> 
       }
     }
 
-    return generateTCGCard(profile, repos, recentCommits, false);
+    const card = generateTCGCard(profile, repos, recentCommits, false);
+    memoryCache.set(cacheKey, { card, timestamp: Date.now() });
+    return card;
   } catch (err) {
     if (err instanceof GitHubError) {
       throw err;
     }
-    // Network fallback for showcase profiles
-    const fallback = SHOWCASE_FALLBACKS[username.toLowerCase()];
+    const fallback = SHOWCASE_FALLBACKS[cacheKey];
     if (fallback) {
       return generateTCGCard(
         fallback.profile,
