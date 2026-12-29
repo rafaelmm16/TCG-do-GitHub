@@ -12,6 +12,18 @@
   --nexa-dark: #18191b;
   --nexa-slate: #4b5260;
   --nexa-lime: #b4f02e;
+
+  /* poke-holo.simey.me sunpillar spectrum palette */
+  --sunpillar-clr-1: hsl(2, 100%, 73%);
+  --sunpillar-clr-2: hsl(53, 100%, 69%);
+  --sunpillar-clr-3: hsl(93, 100%, 69%);
+  --sunpillar-clr-4: hsl(176, 100%, 76%);
+  --sunpillar-clr-5: hsl(228, 100%, 74%);
+  --sunpillar-clr-6: hsl(283, 100%, 73%);
+
+  /* Inline SVG glitter & cosmos textures (zero external asset dependencies) */
+  --glitter-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 0 0 0 0.35 1'/%3E%3CfeFuncG type='discrete' tableValues='0 0 0 0 0.35 1'/%3E%3CfeFuncB type='discrete' tableValues='0 0 0 0 0.35 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.95'/%3E%3C/svg%3E");
+  --cosmos-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Crect width='220' height='220' fill='%2305060b'/%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='18' cy='24' r='2.4' opacity='.95'/%3E%3Ccircle cx='62' cy='48' r='1.4' opacity='.75'/%3E%3Ccircle cx='112' cy='18' r='2.8' opacity='.9'/%3E%3Ccircle cx='172' cy='34' r='1.6' opacity='.8'/%3E%3Ccircle cx='204' cy='72' r='2.2' opacity='.9'/%3E%3Ccircle cx='34' cy='96' r='3.1' opacity='.85'/%3E%3Ccircle cx='88' cy='86' r='1.5' opacity='.7'/%3E%3Ccircle cx='144' cy='76' r='2.6' opacity='.95'/%3E%3Ccircle cx='188' cy='122' r='1.8' opacity='.8'/%3E%3Ccircle cx='22' cy='158' r='1.7' opacity='.75'/%3E%3Ccircle cx='74' cy='144' r='2.9' opacity='.9'/%3E%3Ccircle cx='126' cy='136' r='1.5' opacity='.75'/%3E%3Ccircle cx='164' cy='174' r='3.2' opacity='.95'/%3E%3Ccircle cx='48' cy='198' r='2.1' opacity='.85'/%3E%3Ccircle cx='106' cy='192' r='1.7' opacity='.8'/%3E%3Ccircle cx='198' cy='202' r='2.5' opacity='.9'/%3E%3C/g%3E%3Cg fill='%237dd3fc' opacity='.65'%3E%3Ccircle cx='44' cy='58' r='4.2'/%3E%3Ccircle cx='158' cy='106' r='5'/%3E%3Ccircle cx='96' cy='168' r='4.5'/%3E%3C/g%3E%3Cg fill='%23f472b6' opacity='.55'%3E%3Ccircle cx='132' cy='46' r='4.6'/%3E%3Ccircle cx='58' cy='126' r='3.8'/%3E%3Ccircle cx='182' cy='164' r='4.2'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 body {
@@ -64,38 +76,52 @@ body {
 }
 
 /* =========================================================
-   ADVANCED 3D TCG HOLOGRAPHIC & FOIL SHADER SYSTEM
+   POKE-HOLO.SIMEY.ME INSPIRED 3D HOLOGRAPHIC ENGINE
    ========================================================= */
 
 .tcg-scene {
-  perspective: 1150px;
+  perspective: 900px;
   transform-style: preserve-3d;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .tcg-card-rotator {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  --pointer-from-center: 0;
+  --pointer-from-top: 0.5;
+  --pointer-from-left: 0.5;
+  --background-x: 50%;
+  --background-y: 50%;
+  --card-opacity: 0;
+  --rotate-x: 0deg;
+  --rotate-y: 0deg;
+  --card-scale: 1;
+  --space: 5%;
+  --angle: 133deg;
+
   position: relative;
   width: 342px;
   height: 500px;
   max-width: 86vw;
   transform-style: preserve-3d;
-  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: none;
   will-change: transform;
   transform:
-    rotateX(var(--rx, 0deg))
-    rotateY(var(--ry, 0deg))
-    scale3d(var(--scale, 1), var(--scale, 1), 1);
-}
-
-.tcg-card-rotator[data-resting="true"] {
-  transition: transform 720ms cubic-bezier(0.23, 1, 0.32, 1);
+    rotateY(var(--rotate-x))
+    rotateX(var(--rotate-y))
+    scale3d(var(--card-scale), var(--card-scale), 1);
 }
 
 .tcg-card-rotator[data-flipped="true"] {
   transform:
-    rotateY(180deg)
-    rotateX(var(--rx, 0deg))
-    scale3d(var(--scale, 1), var(--scale, 1), 1);
-  transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1);
+    rotateY(calc(180deg + var(--rotate-x)))
+    rotateX(var(--rotate-y))
+    scale3d(var(--card-scale), var(--card-scale), 1);
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tcg-face {
@@ -112,247 +138,450 @@ body {
   transform: rotateY(180deg);
 }
 
-/* Metallic chamfered outer frame + dynamic edge sheen */
+/* Metallic chamfered outer frame + poke-holo reactive shadow */
 .tcg-shell {
   padding: 3.5px;
   border-radius: 22px;
   box-shadow:
-    0 28px 60px -16px rgba(10, 12, 20, 0.72),
-    0 0 42px -8px var(--card-glow, rgba(168, 85, 247, 0.45)),
+    0 24px 48px -14px rgba(10, 12, 20, 0.72),
+    0 0 calc(26px + var(--card-opacity) * 28px) -6px var(--card-glow, rgba(168, 85, 247, 0.45)),
     inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: box-shadow 260ms ease;
 }
 
-/* Rotating metallic rim sheen around the card border */
-.tcg-edge-sheen {
+/* Base .poke__shine & .poke__glare layers (exact poke-holo stacking) */
+.poke__shine,
+.poke__shine::before,
+.poke__shine::after,
+.poke__glare,
+.poke__glare::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  z-index: 2;
-  opacity: calc(var(--edge-opacity, 0.65) * var(--holo-enabled, 1));
-  background: conic-gradient(
-    from var(--angle, 120deg) at 50% 50%,
-    transparent 0deg,
-    rgba(255, 255, 255, 0.85) 32deg,
-    transparent 74deg,
-    transparent 180deg,
-    rgba(255, 255, 255, 0.65) 215deg,
-    transparent 265deg
-  );
-  mix-blend-mode: overlay;
+  content: "";
+}
+
+.poke__shine {
+  z-index: 20;
+  opacity: calc((0.28 + (var(--card-opacity) * 0.72)) * var(--holo-enabled, 1));
+  mix-blend-mode: color-dodge;
+  will-change: background-position, filter, opacity;
   transition: opacity 280ms ease;
 }
 
-/* LAYER 1: Primary Holographic Diffraction Rainbow */
-.tcg-holo-rainbow {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 20;
-  opacity: calc(var(--foil-opacity, 0.45) * var(--holo-enabled, 1));
-  mix-blend-mode: color-dodge;
-  transition: opacity 260ms ease;
-  background-image:
-    repeating-linear-gradient(
-      calc(115deg + (var(--px, 0) * 28deg)),
-      rgba(255, 42, 133, 0.82) 0%,
-      rgba(255, 198, 41, 0.82) 12%,
-      rgba(163, 255, 62, 0.82) 24%,
-      rgba(0, 240, 255, 0.85) 36%,
-      rgba(116, 86, 255, 0.85) 48%,
-      rgba(255, 65, 214, 0.82) 60%,
-      rgba(255, 42, 133, 0.82) 72%
-    ),
-    radial-gradient(
-      circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.92) 0%,
-      rgba(255, 255, 255, 0.25) 26%,
-      rgba(0, 0, 0, 0.15) 68%
-    );
-  background-size: 280% 280%, 100% 100%;
-  background-position:
-    calc(50% + (var(--px, 0) * -58%)) calc(50% + (var(--py, 0) * -58%)),
-    center;
-  filter: brightness(0.92) contrast(1.48) saturate(1.55);
-}
-
-/* LAYER 2: Counter-Moving Prismatic Moiré / Etched Texture */
-.tcg-holo-prism {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 21;
-  opacity: calc(var(--prism-opacity, 0.35) * var(--holo-enabled, 1));
+/* Realistic poke-holo glare: keeps center artwork crisp & readable! */
+.poke__glare {
+  z-index: 25;
+  opacity: calc(var(--card-opacity) * 0.85 * var(--holo-enabled, 1));
   mix-blend-mode: overlay;
-  transition: opacity 260ms ease;
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.34) 0px,
-      rgba(255, 255, 255, 0.34) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.22) 0px,
-      rgba(255, 255, 255, 0.22) 1px,
-      transparent 1px,
-      transparent 6px
-    ),
-    repeating-linear-gradient(
-      125deg,
-      rgba(0, 255, 213, 0.25) 0%,
-      rgba(255, 0, 170, 0.25) 18%,
-      rgba(255, 230, 0, 0.25) 36%,
-      rgba(0, 255, 213, 0.25) 54%
-    );
-  background-size: 16px 16px, 20px 20px, 240% 240%;
-  background-position:
-    calc(var(--px, 0) * 18px) calc(var(--py, 0) * 18px),
-    calc(var(--px, 0) * -14px) calc(var(--py, 0) * -14px),
-    calc(50% + (var(--px, 0) * 45%)) calc(50% + (var(--py, 0) * 45%));
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, 0.82) 10%,
+    hsla(0, 0%, 100%, 0.55) 24%,
+    hsla(0, 0%, 0%, 0.45) 90%
+  );
+  transition: opacity 280ms ease;
 }
 
-/* LAYER 3: Dual Specular Foil Beam + Cursor Hotspot */
-.tcg-glare {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 22;
-  opacity: calc(var(--glare-opacity, 0.12) * var(--holo-enabled, 1));
+/* Subtle secondary soft-light glare for depth */
+.poke__glare::after {
+  opacity: 0.65;
   mix-blend-mode: soft-light;
-  transition: opacity 240ms ease;
-  background-image:
-    radial-gradient(
-      farthest-corner circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.98) 0%,
-      rgba(255, 255, 255, 0.44) 20%,
-      rgba(255, 255, 255, 0.08) 46%,
-      rgba(0, 0, 0, 0.45) 88%
-    ),
-    linear-gradient(
-      calc(110deg + (var(--px, 0) * 35deg)),
-      transparent 28%,
-      rgba(255, 255, 255, 0.48) 48%,
-      rgba(255, 255, 255, 0.72) 50%,
-      rgba(255, 255, 255, 0.32) 53%,
-      transparent 70%
-    );
-  background-size: 100% 100%, 220% 220%;
-  background-position:
-    center,
-    calc(50% + (var(--px, 0) * -65%)) calc(50% + (var(--py, 0) * -65%));
-}
-
-/* LAYER 4: Parallax Starburst & Cosmic Sparkle Field */
-.tcg-sparkle {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 23;
-  opacity: calc(var(--sparkle-opacity, 0) * var(--holo-enabled, 1));
-  mix-blend-mode: screen;
-  transition: opacity 300ms ease;
-  background-image:
-    radial-gradient(2.2px 2.2px at 14% 20%, rgba(255, 255, 255, 0.98), transparent),
-    radial-gradient(2.5px 2.5px at 82% 16%, rgba(253, 224, 71, 0.95), transparent),
-    radial-gradient(1.8px 1.8px at 66% 42%, rgba(56, 189, 248, 0.95), transparent),
-    radial-gradient(2.2px 2.2px at 26% 68%, rgba(244, 114, 182, 0.95), transparent),
-    radial-gradient(2px 2px at 86% 74%, rgba(255, 255, 255, 0.95), transparent),
-    radial-gradient(2.4px 2.4px at 48% 12%, rgba(180, 240, 46, 0.95), transparent),
-    radial-gradient(1.6px 1.6px at 38% 34%, rgba(255, 255, 255, 0.9), transparent),
-    radial-gradient(2px 2px at 74% 60%, rgba(192, 132, 252, 0.95), transparent),
-    radial-gradient(1.8px 1.8px at 18% 84%, rgba(52, 211, 153, 0.9), transparent),
-    radial-gradient(1.5px 1.5px at 56% 86%, rgba(255, 255, 255, 0.85), transparent);
-  background-position: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -18px);
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsla(0, 0%, 100%, 0.9) 4%,
+    hsla(0, 0%, 100%, 0.25) 30%,
+    hsla(0, 0%, 0%, 0.35) 95%
+  );
 }
 
 /* =========================================================
-   FOIL FINISH VARIANT OVERRIDES (PRISM / COSMOS / GOLD)
+   1. RARE HOLO (Vertical Beam + Fine Scanlines)
    ========================================================= */
-
-/* GOLD SECRET RARE FINISH */
-.tcg-card-rotator[data-foil="gold"] .tcg-holo-rainbow {
+.tcg-card-rotator[data-effect="holo"] .poke__shine {
+  --space: 5%;
   background-image:
     repeating-linear-gradient(
-      calc(118deg + (var(--px, 0) * 32deg)),
-      rgba(255, 215, 64, 0.9) 0%,
-      rgba(255, 250, 205, 0.95) 14%,
-      rgba(245, 158, 11, 0.88) 28%,
-      rgba(251, 113, 133, 0.65) 42%,
-      rgba(253, 224, 71, 0.92) 56%,
-      rgba(255, 215, 64, 0.9) 70%
+      110deg,
+      var(--sunpillar-clr-1) calc(var(--space) * 1),
+      var(--sunpillar-clr-2) calc(var(--space) * 2),
+      var(--sunpillar-clr-3) calc(var(--space) * 3),
+      var(--sunpillar-clr-4) calc(var(--space) * 4),
+      var(--sunpillar-clr-5) calc(var(--space) * 5),
+      var(--sunpillar-clr-6) calc(var(--space) * 6),
+      var(--sunpillar-clr-1) calc(var(--space) * 7)
     ),
-    radial-gradient(
-      circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 248, 210, 0.95) 0%,
-      rgba(251, 191, 36, 0.35) 32%,
-      transparent 70%
+    repeating-linear-gradient(
+      90deg,
+      hsla(0, 0%, 0%, 0.45) 0px,
+      hsla(0, 0%, 0%, 0.45) 1px,
+      transparent 1px,
+      transparent 4px
     );
-  filter: brightness(1.02) contrast(1.45) saturate(1.45);
+  background-blend-mode: color-dodge;
+  background-size: 400% 400%, 100% 100%;
+  background-position:
+    calc(((50% - var(--background-x)) * 2.6) + 50%)
+    calc(((50% - var(--background-y)) * 3.5) + 50%),
+    center;
+  filter: brightness(calc((var(--pointer-from-center) * 0.35) + 0.52)) contrast(1.8) saturate(1.4);
 }
 
-.tcg-card-rotator[data-foil="gold"] .tcg-holo-prism {
+.tcg-card-rotator[data-effect="holo"] .poke__shine::after {
+  mix-blend-mode: exclusion;
+  background-image: radial-gradient(
+    farthest-corner circle at var(--pointer-x) var(--pointer-y),
+    hsl(0, 0%, 88%) 8%,
+    hsla(0, 0%, 30%, 0.4) 48%,
+    hsl(0, 0%, 0%) 100%
+  );
+  filter: brightness(0.95) contrast(1.6);
+}
+
+/* =========================================================
+   2. SUNPILLAR V / VMAX (Diagonal Prismatic Beams)
+   ========================================================= */
+.tcg-card-rotator[data-effect="sunpillar"] .poke__shine {
+  --space: 5%;
   background-image:
-    repeating-conic-gradient(
-      from var(--angle, 0deg) at var(--mx, 50%) var(--my, 50%),
-      rgba(253, 224, 71, 0.22) 0deg 8deg,
-      transparent 8deg 20deg
+    repeating-linear-gradient(
+      0deg,
+      var(--sunpillar-clr-1) calc(var(--space) * 1),
+      var(--sunpillar-clr-2) calc(var(--space) * 2),
+      var(--sunpillar-clr-3) calc(var(--space) * 3),
+      var(--sunpillar-clr-4) calc(var(--space) * 4),
+      var(--sunpillar-clr-5) calc(var(--space) * 5),
+      var(--sunpillar-clr-6) calc(var(--space) * 6),
+      var(--sunpillar-clr-1) calc(var(--space) * 7)
+    ),
+    repeating-linear-gradient(
+      var(--angle),
+      #0e152e 0%,
+      hsl(180, 10%, 60%) 3.8%,
+      hsl(180, 29%, 66%) 4.5%,
+      hsl(180, 10%, 60%) 5.2%,
+      #0e152e 10%,
+      #0e152e 12%
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      hsla(0, 0%, 0%, 0.1) 12%,
+      hsla(0, 0%, 0%, 0.15) 20%,
+      hsla(0, 0%, 0%, 0.25) 120%
+    );
+  background-blend-mode: exclusion, hue, hard-light;
+  background-size: 200% 700%, 300% 100%, 200% 100%;
+  background-position:
+    0% var(--background-y),
+    var(--background-x) var(--background-y),
+    var(--background-x) var(--background-y);
+  filter: brightness(calc((var(--pointer-from-center) * 0.4) + 0.42)) contrast(1.55) saturate(2.1);
+}
+
+.tcg-card-rotator[data-effect="sunpillar"] .poke__shine::after {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--sunpillar-clr-1) calc(var(--space) * 1),
+      var(--sunpillar-clr-2) calc(var(--space) * 2),
+      var(--sunpillar-clr-3) calc(var(--space) * 3),
+      var(--sunpillar-clr-4) calc(var(--space) * 4),
+      var(--sunpillar-clr-5) calc(var(--space) * 5),
+      var(--sunpillar-clr-6) calc(var(--space) * 6),
+      var(--sunpillar-clr-1) calc(var(--space) * 7)
+    ),
+    repeating-linear-gradient(
+      var(--angle),
+      #0e152e 0%,
+      hsl(180, 10%, 60%) 3.8%,
+      hsl(180, 29%, 66%) 4.5%,
+      hsl(180, 10%, 60%) 5.2%,
+      #0e152e 10%,
+      #0e152e 12%
+    );
+  background-size: 200% 400%, 195% 100%;
+  background-position:
+    0% var(--background-y),
+    calc(var(--background-x) * -1) calc(var(--background-y) * -1);
+  background-blend-mode: exclusion, hue;
+  mix-blend-mode: exclusion;
+  filter: brightness(calc((var(--pointer-from-center) * 0.4) + 0.55)) contrast(1.6) saturate(1.4);
+}
+
+/* =========================================================
+   3. RADIANT HOLO (Criss-Cross Diamond Foil Grid)
+   ========================================================= */
+.tcg-card-rotator[data-effect="radiant"] .poke__shine {
+  --barwidth: 1.2%;
+  --space: 200px;
+  --hue: 50;
+  --imgsize: 16px;
+  background-image:
+    radial-gradient(
+      farthest-corner ellipse at calc(((var(--pointer-x)) * 0.5) + 25%) calc(((var(--pointer-y)) * 0.5) + 25%),
+      hsl(0, 0%, 95%) 20%,
+      var(--sunpillar-clr-5) 130%
+    ),
+    repeating-linear-gradient(
+      45deg,
+      hsl(0, 0%, 10%) 0%,
+      hsl(0, 0%, 10%) 1%,
+      hsl(0, 0%, 10%) var(--barwidth),
+      hsl(0, 0%, 20%) calc(var(--barwidth) + 0.01%),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 2),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 2 + 0.01%),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 3),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 3 + 0.01%),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 4),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 4 + 0.01%),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 5),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 5 + 0.01%),
+      hsl(0, 0%, 42.5%) calc(var(--barwidth) * 6),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 6 + 0.01%),
+      hsl(0, 0%, 35%) calc(var(--barwidth) * 7),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 7 + 0.01%),
+      hsl(0, 0%, 20%) calc(var(--barwidth) * 8),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 8 + 0.01%),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 9)
     ),
     repeating-linear-gradient(
       -45deg,
-      rgba(255, 243, 196, 0.32) 0px,
-      rgba(255, 243, 196, 0.32) 1px,
-      transparent 1px,
-      transparent 5px
+      hsl(0, 0%, 10%) 0%,
+      hsl(0, 0%, 10%) var(--barwidth),
+      hsl(0, 0%, 28%) calc(var(--barwidth) + 0.01%),
+      hsl(0, 0%, 28%) calc(var(--barwidth) * 2),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 2 + 0.01%),
+      hsl(0, 0%, 50%) calc(var(--barwidth) * 3),
+      hsl(0, 0%, 28%) calc(var(--barwidth) * 3 + 0.01%),
+      hsl(0, 0%, 28%) calc(var(--barwidth) * 4),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 4 + 0.01%),
+      hsl(0, 0%, 10%) calc(var(--barwidth) * 5)
     );
-  background-size: 100% 100%, 16px 16px;
+  background-size: cover, 210% 210%, 210% 210%;
+  background-position:
+    center,
+    calc(((var(--background-x) - 50%) * 1.5) + 50%) calc(((var(--background-y) - 50%) * 1.5) + 50%),
+    calc(((var(--background-x) - 50%) * 1.5) + 50%) calc(((var(--background-y) - 50%) * 1.5) + 50%);
+  background-blend-mode: exclusion, darken, color-dodge;
+  filter: brightness(0.95) contrast(2.6) saturate(0.85);
+  mix-blend-mode: color-dodge;
 }
 
-/* COSMIC GALAXY ALT-ART FINISH */
-.tcg-card-rotator[data-foil="cosmos"] .tcg-holo-rainbow {
+.tcg-card-rotator[data-effect="radiant"] .poke__shine::after {
   background-image:
-    radial-gradient(
-      circle at calc(30% + (var(--px, 0) * 28%)) calc(28% + (var(--py, 0) * 28%)),
-      rgba(168, 85, 247, 0.9) 0%,
-      rgba(56, 189, 248, 0.65) 26%,
-      transparent 58%
-    ),
-    radial-gradient(
-      circle at calc(72% - (var(--px, 0) * 28%)) calc(70% - (var(--py, 0) * 28%)),
-      rgba(236, 72, 153, 0.85) 0%,
-      rgba(180, 240, 46, 0.6) 28%,
-      transparent 60%
-    ),
+    var(--glitter-img),
     repeating-linear-gradient(
-      calc(125deg + (var(--px, 0) * 35deg)),
-      rgba(34, 211, 238, 0.72) 0%,
-      rgba(192, 132, 252, 0.78) 18%,
-      rgba(244, 114, 182, 0.75) 36%,
-      rgba(180, 240, 46, 0.72) 54%,
-      rgba(34, 211, 238, 0.72) 72%
+      55deg,
+      rgb(255, 161, 158) 0%,
+      rgb(255, 232, 130) 15%,
+      rgb(133, 255, 185) 30%,
+      rgb(133, 240, 255) 45%,
+      rgb(179, 146, 255) 60%,
+      rgb(255, 146, 226) 75%,
+      rgb(255, 161, 158) 90%
     );
-  background-size: 140% 140%, 140% 140%, 260% 260%;
-  filter: brightness(0.98) contrast(1.55) saturate(1.7);
+  background-size: 110px 110px, 320% 320%;
+  background-position: center, var(--background-x) var(--background-y);
+  background-blend-mode: multiply;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc((var(--pointer-from-center) * 0.45) + 0.5)) contrast(1.8) saturate(1.7);
 }
 
-/* Subtle idle foil sweep when card is resting */
-@keyframes foil-breathe {
-  0%, 100% {
-    filter: hue-rotate(0deg) brightness(0.96) contrast(1.42) saturate(1.45);
-  }
-  50% {
-    filter: hue-rotate(24deg) brightness(1.08) contrast(1.52) saturate(1.65);
-  }
+/* =========================================================
+   4. COSMOS GALAXY HOLO (Multi-Layer Orbiting Starfield)
+   ========================================================= */
+.tcg-card-rotator[data-effect="cosmos"] .poke__shine {
+  --space: 4%;
+  background-image:
+    var(--cosmos-img),
+    repeating-linear-gradient(
+      82deg,
+      hsl(53, 65%, 60%) calc(var(--space) * 1),
+      hsl(93, 56%, 50%) calc(var(--space) * 2),
+      hsl(176, 54%, 49%) calc(var(--space) * 3),
+      hsl(228, 59%, 55%) calc(var(--space) * 4),
+      hsl(283, 60%, 55%) calc(var(--space) * 5),
+      hsl(326, 59%, 51%) calc(var(--space) * 6),
+      hsl(326, 59%, 51%) calc(var(--space) * 7),
+      hsl(283, 60%, 55%) calc(var(--space) * 8),
+      hsl(228, 59%, 55%) calc(var(--space) * 9),
+      hsl(176, 54%, 49%) calc(var(--space) * 10),
+      hsl(93, 56%, 50%) calc(var(--space) * 11),
+      hsl(53, 65%, 60%) calc(var(--space) * 12)
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      hsla(180, 100%, 89%, 0.55) 5%,
+      hsla(180, 14%, 57%, 0.3) 40%,
+      hsl(0, 0%, 0%) 130%
+    );
+  background-blend-mode: color-burn, multiply;
+  background-size: 210px 210px, 400% 900%, cover;
+  background-position:
+    calc(50% + ((var(--background-x) - 50%) * 1.4)) calc(50% + ((var(--background-y) - 50%) * 1.4)),
+    calc(15% + (var(--pointer-from-left) * 70%)) calc(15% + (var(--pointer-from-top) * 70%)),
+    center;
+  filter: brightness(1.05) contrast(1.25) saturate(1.25);
+  mix-blend-mode: color-dodge;
 }
 
-.tcg-card-rotator[data-resting="true"] .tcg-holo-rainbow {
-  animation: foil-breathe 5.5s ease-in-out infinite;
+.tcg-card-rotator[data-effect="cosmos"] .poke__shine::before {
+  background-image:
+    var(--cosmos-img),
+    repeating-linear-gradient(
+      82deg,
+      hsl(53, 65%, 60%) calc(var(--space) * 1),
+      hsl(176, 54%, 49%) calc(var(--space) * 3),
+      hsl(283, 60%, 55%) calc(var(--space) * 5),
+      hsl(326, 59%, 51%) calc(var(--space) * 7),
+      hsl(53, 65%, 60%) calc(var(--space) * 10)
+    );
+  background-blend-mode: lighten, multiply;
+  background-size: 165px 165px, 400% 900%;
+  background-position:
+    calc(20% - ((var(--background-x) - 50%) * 1.9)) calc(20% - ((var(--background-y) - 50%) * 1.9)),
+    calc(10% + (var(--pointer-from-left) * 80%)) calc(10% + (var(--pointer-from-top) * 80%));
+  mix-blend-mode: overlay;
+  filter: brightness(1.25) contrast(1.65) saturate(1.1);
+}
+
+.tcg-card-rotator[data-effect="cosmos"] .poke__shine::after {
+  background-image: var(--glitter-img);
+  background-size: 120px 120px;
+  background-position: calc(var(--background-x) * 0.6) calc(var(--background-y) * 0.6);
+  mix-blend-mode: color-dodge;
+  opacity: 0.45;
+}
+
+/* =========================================================
+   5. RAINBOW SECRET (Glitter + High-Saturation Prism)
+   ========================================================= */
+.tcg-card-rotator[data-effect="rainbow"] .poke__shine {
+  --r-clr-1: hsl(0, 82%, 65%);
+  --r-clr-2: hsl(40, 88%, 62%);
+  --r-clr-3: hsl(95, 76%, 58%);
+  --r-clr-4: hsl(182, 80%, 58%);
+  --r-clr-5: hsl(225, 86%, 66%);
+  --r-clr-6: hsl(280, 78%, 66%);
+  --r-clr-7: hsl(330, 84%, 66%);
+
+  background-image:
+    linear-gradient(-45deg, var(--r-clr-1), var(--r-clr-5)),
+    var(--glitter-img),
+    linear-gradient(
+      -30deg,
+      var(--r-clr-1),
+      var(--r-clr-2),
+      var(--r-clr-3),
+      var(--r-clr-4),
+      var(--r-clr-5),
+      var(--r-clr-6),
+      var(--r-clr-7),
+      var(--r-clr-1),
+      var(--r-clr-2),
+      var(--r-clr-3),
+      var(--r-clr-4),
+      var(--r-clr-5),
+      var(--r-clr-6),
+      var(--r-clr-7)
+    );
+  background-blend-mode: luminosity, soft-light;
+  background-size: 200% 200%, 100px 100px, 400% 400%;
+  background-position:
+    calc(25% + (50% * var(--pointer-from-left))) calc(25% + (50% * var(--pointer-from-top))),
+    center,
+    calc(25% + (var(--pointer-x) / 2)) calc(25% + (var(--pointer-y) / 2));
+  filter: brightness(calc((var(--pointer-from-center) * 0.3) + 0.6)) contrast(1.9) saturate(1.45);
+  mix-blend-mode: color-dodge;
+}
+
+.tcg-card-rotator[data-effect="rainbow"] .poke__shine::after {
+  background-image:
+    var(--glitter-img),
+    linear-gradient(
+      -60deg,
+      var(--r-clr-1),
+      var(--r-clr-2),
+      var(--r-clr-3),
+      var(--r-clr-4),
+      var(--r-clr-5),
+      var(--r-clr-6),
+      var(--r-clr-7),
+      var(--r-clr-1)
+    );
+  background-blend-mode: soft-light;
+  background-size: 100px 100px, 400% 400%;
+  background-position:
+    center,
+    calc(75% - (var(--pointer-x) / 2)) calc(75% - (var(--pointer-y) / 2));
+  mix-blend-mode: exclusion;
+  opacity: 0.65;
+  filter: brightness(calc((var(--pointer-from-center) * 0.35) + 0.5)) contrast(2.2) saturate(1.3);
+}
+
+/* =========================================================
+   6. GOLD SECRET RARE (Metallic Gold Glitter + Etched Foil)
+   ========================================================= */
+.tcg-card-rotator[data-effect="secret"] .poke__shine {
+  --shift: 1px;
+  background-image:
+    var(--glitter-img),
+    var(--glitter-img),
+    conic-gradient(
+      var(--sunpillar-clr-4),
+      var(--sunpillar-clr-5),
+      var(--sunpillar-clr-6),
+      var(--sunpillar-clr-1),
+      var(--sunpillar-clr-4)
+    ),
+    radial-gradient(
+      farthest-corner circle at var(--pointer-x) var(--pointer-y),
+      hsla(48, 100%, 92%, 0.92) 8%,
+      hsla(43, 96%, 56%, 0.68) 38%,
+      hsla(32, 90%, 32%, 0.85) 115%
+    );
+  background-size: 110px 110px, 110px 110px, cover, cover;
+  background-position:
+    45% 45%,
+    55% 55%,
+    center,
+    center;
+  background-blend-mode: soft-light, hard-light, overlay;
+  mix-blend-mode: color-dodge;
+  filter: brightness(calc(0.45 + (var(--pointer-from-center) * 0.38))) contrast(2.1) saturate(1.15);
+}
+
+.tcg-card-rotator[data-effect="secret"] .poke__shine::before {
+  background-image:
+    var(--glitter-img),
+    linear-gradient(
+      125deg,
+      transparent 10%,
+      hsla(48, 100%, 72%, 0.85) 38%,
+      hsla(52, 100%, 94%, 0.95) 50%,
+      hsla(38, 95%, 54%, 0.85) 62%,
+      transparent 90%
+    );
+  background-size: 120px 120px, 280% 280%;
+  background-position:
+    center,
+    calc(50% + ((var(--background-x) - 50%) * -2.2)) calc(50% + ((var(--background-y) - 50%) * -2.2));
+  background-blend-mode: overlay;
+  mix-blend-mode: hard-light;
+  opacity: 0.72;
+}
+
+.tcg-card-rotator[data-effect="secret"] .poke__shine::after {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    hsla(48, 100%, 88%, 0.28) 0px,
+    hsla(48, 100%, 88%, 0.28) 1px,
+    transparent 1px,
+    transparent 5px
+  );
+  mix-blend-mode: overlay;
+  opacity: 0.55;
 }
 
 @keyframes pulse-border {
@@ -360,7 +589,7 @@ body {
     filter: hue-rotate(0deg) brightness(1);
   }
   50% {
-    filter: hue-rotate(30deg) brightness(1.14);
+    filter: hue-rotate(28deg) brightness(1.12);
   }
 }
 

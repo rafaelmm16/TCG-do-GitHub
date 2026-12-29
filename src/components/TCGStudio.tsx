@@ -118,12 +118,24 @@ const BENTO_CLASSES = [
   },
 ];
 
-const FOIL_ORDER: FoilMode[] = ["auto", "prism", "cosmos", "gold", "off"];
+const FOIL_ORDER: FoilMode[] = [
+  "auto",
+  "holo",
+  "sunpillar",
+  "radiant",
+  "cosmos",
+  "rainbow",
+  "secret",
+  "off",
+];
 const FOIL_LABELS: Record<FoilMode, string> = {
   auto: "AUTO",
-  prism: "PRISMA",
+  holo: "RARE HOLO",
+  sunpillar: "SUNPILLAR",
+  radiant: "RADIANT",
   cosmos: "COSMOS",
-  gold: "OURO",
+  rainbow: "RAINBOW",
+  secret: "GOLD SECRET",
   off: "OFF",
 };
 
@@ -442,7 +454,7 @@ export function TCGStudio({ initialCard }: TCGStudioProps) {
                         FOIL_ORDER[(FOIL_ORDER.indexOf(curr) + 1) % FOIL_ORDER.length]
                     )
                   }
-                  title="Clique para alternar o acabamento holográfico (Auto, Prisma, Cosmos, Ouro, Off)"
+                  title="Clique para alternar o efeito poke-holo (Auto, Rare Holo, Sunpillar, Radiant, Cosmos, Rainbow, Gold Secret, Off)"
                   className={`px-3 py-1.5 rounded-full border text-[10px] font-medium uppercase tracking-widest inline-flex items-center gap-1.5 transition cursor-pointer ${
                     foilMode !== "off"
                       ? "nexa-dark-surface border-transparent text-white"
